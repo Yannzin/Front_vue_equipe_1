@@ -244,6 +244,31 @@ def listar_carros():
         return jsonify({'message': 'Erro ao listar carros'}), 500
 
 
+@app.route('/api/public/carros', methods=['GET'])
+def listar_carros_publicos():
+    try:
+        marca = request.args.get('marca')
+        modelo = request.args.get('modelo')
+
+        query = Carro.query
+
+        if marca:
+            query = query.filter(Carro.marca.ilike(f'%{marca}%'))
+        if modelo:
+            query = query.filter(Carro.modelo.ilike(f'%{modelo}%'))
+
+        # Apenas carros ativos na vitrine
+        query = query.filter(Carro.ativo == True)
+
+        carros = query.order_by(Carro.data_criacao.desc()).all()
+
+        return jsonify([c.to_dict() for c in carros]), 200
+
+    except Exception as e:
+        print(f'Erro ao listar carros públicos: {str(e)}')
+        return jsonify({'message': 'Erro ao listar carros públicos'}), 500
+
+
 @app.route('/api/carros/<int:carro_id>', methods=['GET'])
 @jwt_required(locations=["headers"])
 def buscar_carro(carro_id):

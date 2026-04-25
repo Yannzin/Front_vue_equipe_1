@@ -89,6 +89,25 @@ def perfil():
 
 #CRUDDEVEÍCULOS
 
+# 🔥 NOVA ROTA PÚBLICA (sem login)
+@app.route("/api/public/carros", methods=["GET"])
+def listar_carros_publicos():
+    veiculos = Veiculo.query.all()
+
+    resultado = []
+    for veiculo in veiculos:
+        resultado.append({
+            "id": veiculo.id,
+            "modelo": veiculo.modelo,
+            "descricao": f"Veículo modelo {veiculo.modelo}",
+            "preco": 0,  # você pode adaptar depois
+            "imagem_url": "https://via.placeholder.com/300x200",
+            "link_compra": "#"
+        })
+
+    return jsonify(resultado), 200
+
+
 @app.route("/veiculos")
 @login_required
 def listar_veiculos():

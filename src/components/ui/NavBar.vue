@@ -14,6 +14,9 @@
           <li class="nav-item">
             <router-link to="/carros" class="nav-link text-white-50">Carros</router-link>
           </li>
+                    <li class="nav-item">
+           <router-link to="/vitrine" class="nav-link text-white-50">Vitrine</router-link>
+          </li>
         </ul>
       </div>
 

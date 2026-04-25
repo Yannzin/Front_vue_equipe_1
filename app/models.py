@@ -8,6 +8,8 @@ class Veiculo(db.Model):
     placa = db.Column(db.String(10), unique=True, nullable=False)   
     modelo = db.Column(db.String(100), nullable=False)              
     cor = db.Column(db.String(50))
+    preco = db.Column(db.Float)
+
     
 
     localizacoes = db.relationship("Localizacao", backref="veiculo", lazy=True, order_by="Localizacao.timestamp")

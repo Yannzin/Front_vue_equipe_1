@@ -47,7 +47,7 @@ class CarroService {
             'https://static1.topspeedimages.com/wordpress/wp-content/uploads/2023/01/2024-m3-cs.jpg',
           ativo: true
         },
-          {
+        {
           id: 3,
           modelo: 'Honda Civic Type-R 2025',
           descricao: 'O sedan é uma opção para quem procura um modelo potente, estiloso e surpreendente.',
@@ -65,6 +65,60 @@ class CarroService {
       }
     }
   }
+
+  // ✅ Nova função para a vitrine pública
+async listarPublicos() {
+  try {
+    const response = await get('/api/public/carros')
+
+    if (Array.isArray(response.data)) {
+      return response.data
+    }
+
+    return response.data.carros || []
+  } catch (error) {
+    console.warn('⚠️ Falha ao buscar carros públicos, usando mock:', error)
+
+    return [
+      {
+        id: 1,
+        modelo: 'Ford Mustang GT',
+        descricao: 'Motor V8 5.0L, icônico carro esportivo americano.',
+        preco: 350000.0,
+        estoque: 5,
+        categoria: 'Esportivo',
+        imagem_url:
+          'https://www.motortrend.com/uploads/2022/09/2024-ford-mustang-dark-horse-driver-side-front-three-quater.jpg',
+        link_compra: 'https://www.webmotors.com.br/',
+        ativo: true
+      },
+      {
+        id: 2,
+        modelo: 'BMW M3 Competition',
+        descricao:
+          'Sedã esportivo de alta performance com motor TwinPower Turbo.',
+        preco: 580000.0,
+        estoque: 2,
+        categoria: 'Sedan',
+        imagem_url:
+          'https://static1.topspeedimages.com/wordpress/wp-content/uploads/2023/01/2024-m3-cs.jpg',
+        link_compra: 'https://www.icarros.com.br/',
+        ativo: true
+      },
+      {
+        id: 3,
+        modelo: 'Honda Civic Type-R 2025',
+        descricao: 'O sedan é uma opção para quem procura um modelo potente, estiloso e surpreendente.',
+        preco: 429900.00,
+        estoque: 25,
+        categoria: 'Sedan',
+        imagem_url: 'https://p4.wallpaperbetter.com/wallpaper/372/529/196/honda-civic-type-r-4k-high-def-for-mac-wallpaper-preview.jpg',
+        link_compra: 'https://www.olx.com.br/',
+        ativo: true
+      }
+    ]
+  }
+}
 
   async buscarCarro(id) {
     const response = await get(`/api/carros/${id}`)

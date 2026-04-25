@@ -9,6 +9,11 @@ const routes = [
     meta: { requiresAuth: false, hideNavbar: true }
   },
   {
+  path: '/vitrine',
+  name: 'VitrineCarros',
+  component: () => import('@/views/VitrineCarros.vue')
+ },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
