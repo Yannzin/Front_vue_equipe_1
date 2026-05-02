@@ -95,7 +95,7 @@
                 </a>
                 <button class="btn btn-secondary-lg" @click="agendarTestDrive">
                   <i class="fas fa-car me-2"></i>
-                  Agendar Test Drive
+                  Link de compra
                 </button>
               </div>
 
@@ -209,8 +209,30 @@ const toggleFavorito = () => {
   favorito.value = !favorito.value
 }
 
+const linksCompra = {
+  1: 'https://seulink.com/ford-mustang',
+  2: 'https://seulink.com/lamborghini-huracan',
+  3: 'https://seulink.com/bmw-m4',
+  4: 'https://www.webmotors.com.br/carros/ce/honda/civic/20-di-vtec-turbo-gasolina-type-r-manual?tipoveiculo=carros&estadocidade=Cear%C3%A1&marca1=honda&modelo1=civic&versao1=20-di-vtec-turbo-gasolina-type-r-manual&page=1',
+  5: 'https://seulink.com/tesla',
+  8: 'https://www.webmotors.com.br/carros/ce/bmw/320i?tipoveiculo=carros&estadocidade=Cear%C3%A1&marca1=bmw&modelo1=320i&page=1',
+  9: 'https://www.webmotors.com.br/carros/estoque/audi/q3?tipoveiculo=carros&marca1=audi&modelo1=q3&page=1',
+ 16: 'https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/nissan/gt-r',
+  15: 'https://www.webmotors.com.br/carros/ce/lamborghini/aventador?tipoveiculo=carros&estadocidade=Cear%C3%A1&marca1=lamborghini&modelo1=aventador&page=1',
+  10: 'https://www.ford.com.br/picapes/maverick/',
+  11: 'https://www.webmotors.com.br/carros/estoque/lamborghini/huracan?tipoveiculo=carros&marca1=lamborghini&modelo1=huracan&page=1',
+  13: 'https://www.webmotors.com.br/carros/estoque/toyota/supra?tipoveiculo=carros&marca1=toyota&modelo1=supra&page=1'
+}
+
 const agendarTestDrive = () => {
-  alert('Funcionalidade em desenvolvimento')
+  const link = linksCompra[carro.value?.id]
+
+  if (!link) {
+    alert('Link de compra ainda não cadastrado para este carro.')
+    return
+  }
+
+  window.open(link, '_blank')
 }
 
 onMounted(() => {
@@ -334,6 +356,7 @@ onMounted(() => {
   color: white;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  
 }
 
 .preco-principal {
@@ -371,7 +394,7 @@ onMounted(() => {
 
 .spec-item div span {
   font-size: 0.9rem;
-  color: #666;
+  color: #000000;
   display: block;
 }
 

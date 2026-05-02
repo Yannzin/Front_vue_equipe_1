@@ -69,7 +69,7 @@
           </div>
           
           <button class="btn-detalhes">
-            <span>Ver Oferta</span>
+            <span>Ver Link</span>
             <i class="fas fa-arrow-right ms-2"></i>
           </button>
         </div>

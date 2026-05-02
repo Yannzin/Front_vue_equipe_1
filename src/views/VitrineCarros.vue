@@ -49,20 +49,20 @@
 
     <!-- CARROS -->
     <section id="carros" class="carros-section">
-      <div class="container">
 
-        <!-- HEADER -->
+      <!-- TÍTULO CENTRALIZADO IGUAL FOTO2 -->
+      <div class="container">
         <div class="section-header">
           <h2 class="section-title">Nossos Veículos</h2>
         </div>
+      </div>
+
+      <!-- CARDS OCUPANDO A TELA IGUAL FOTO1 -->
+      <div class="cards-full-container">
 
         <!-- LOADING -->
-        <div v-if="loading" class="row g-4">
-          <div 
-            v-for="n in 6" 
-            :key="n" 
-            class="col-lg-4 col-md-6 col-12"
-          >
+        <div v-if="loading" class="carros-grid">
+          <div v-for="n in 9" :key="n">
             <div class="skeleton-card"></div>
           </div>
         </div>
@@ -71,19 +71,17 @@
         <div v-else>
 
           <!-- DESTAQUES -->
-          <div v-if="carrosDestaque.length" class="mb-5">
-
-            <div class="destaque-header mb-4">
+          <div v-if="carrosDestaque.length" class="destaques-area">
+            <div class="destaque-header">
               <h3 class="destaque-title">
                 ⭐ Veículos em Destaque
               </h3>
             </div>
 
-            <div class="row g-4">
+            <div class="destaque-grid">
               <div 
                 v-for="carro in carrosDestaque"
                 :key="carro.id"
-                class="col-lg-4 col-md-6 col-12"
               >
                 <CarroCardDestaque
                   :carro="carro"
@@ -93,12 +91,11 @@
             </div>
           </div>
 
-          <!-- LISTA NORMAL (SEM DUPLICAR DESTAQUE) -->
+          <!-- LISTA NORMAL -->
           <div class="carros-grid">
             <div 
               v-for="carro in carrosFiltradosSemDestaque"
               :key="carro.id"
-              class="col-xl-3 col-lg-4 col-md-6 col-12"
             >
               <CarroCard
                 :carro="carro"
@@ -122,9 +119,6 @@
   </div>
 </template>
 
-
-
-
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
@@ -133,26 +127,16 @@ import { useRouter } from 'vue-router'
 import CarroCard from '@/views/CarroCard.vue'
 import CarroCardDestaque from '@/views/CarroCardDestaque.vue'
 
-const carrosFiltradosSemDestaque = computed(() => {
-  const destaqueIds = carrosDestaque.value.map(c => c.id)
-
-  return carrosFiltrados.value.filter(
-    carro => !destaqueIds.includes(carro.id)
-  )
-})
-
 const router = useRouter()
 
 const carros = ref([])
 const searchQuery = ref('')
 const loading = ref(true)
 
-// 🔥 DESTAQUES (top 3)
 const carrosDestaque = computed(() => {
   return carros.value.slice(0, 3)
 })
 
-// 🔥 LISTA NORMAL (SEM duplicar destaque)
 const carrosFiltrados = computed(() => {
   let lista = carros.value.slice(3)
 
@@ -167,7 +151,11 @@ const carrosFiltrados = computed(() => {
   return lista
 })
 
-// 🔥 API
+const carrosFiltradosSemDestaque = computed(() => {
+  const destaqueIds = carrosDestaque.value.map(c => c.id)
+  return carrosFiltrados.value.filter(carro => !destaqueIds.includes(carro.id))
+})
+
 const carregarCarros = async () => {
   try {
     const res = await axios.get('http://localhost:5000/api/public/carros')
@@ -179,17 +167,36 @@ const carregarCarros = async () => {
   }
 }
 
-// 🔥 NAV
 const irParaDetalhe = (carro) => {
   router.push(`/carro/${carro.id}`)
 }
 
-// 🔥 SCROLL
 const scrollCarros = () => {
   document.querySelector('#carros')?.scrollIntoView({ behavior: 'smooth' })
 }
 
 onMounted(carregarCarros)
+
+
+
+
+const linksCompra = {
+  1: 'https://site.com/compra/mustang',
+  2: 'https://site.com/compra/huracan',
+  3: 'https://site.com/compra/bmw-m4',
+}
+
+const abrirLinkCompra = (carro) => {
+  const link = linksCompra[carro.id]
+
+  if (link) {
+    window.open(link, '_blank')
+  } else {
+    alert('Link de compra não cadastrado para este carro.')
+  }
+}
+
+
 </script>
 
 <style scoped>
@@ -200,6 +207,7 @@ onMounted(carregarCarros)
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* HERO */
 .hero-section {
   height: 100vh;
   background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
@@ -228,14 +236,12 @@ onMounted(carregarCarros)
   -webkit-text-fill-color: transparent;
   background-clip: text;
   margin-bottom: 1.5rem;
-  letter-spacing: -0.02em;
 }
 
 .hero-subtitle {
   font-size: 1.5rem;
   opacity: 0.9;
   margin-bottom: 3rem;
-  line-height: 1.6;
 }
 
 .hero-buttons {
@@ -250,24 +256,18 @@ onMounted(carregarCarros)
   border-radius: 50px;
   font-weight: 600;
   font-size: 1.1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
 }
 
 .hero-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
 }
 
+/* BUSCA */
 .search-section {
   padding: 4rem 0;
   background: rgba(255,255,255,0.05);
   backdrop-filter: blur(20px);
-}
-
-.search-container {
-  max-width: 800px;
-  margin: 0 auto;
 }
 
 .search-input-group {
@@ -276,7 +276,6 @@ onMounted(carregarCarros)
   border-radius: 50px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-  border: 1px solid rgba(255,255,255,0.2);
 }
 
 .search-input {
@@ -287,24 +286,20 @@ onMounted(carregarCarros)
   background: transparent;
 }
 
-.search-input::placeholder {
-  color: #666;
-}
-
 .search-btn {
   padding: 1.5rem 2.5rem;
   border-radius: 0 50px 50px 0;
-  font-weight: 600;
   border: none;
 }
 
+/* SEÇÃO CARROS */
 .carros-section {
-  padding: 6rem 0;
+  padding: 4rem 0 6rem;
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 4rem;
+  margin-bottom: 3rem;
 }
 
 .section-title {
@@ -313,152 +308,96 @@ onMounted(carregarCarros)
   background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  margin-bottom: 1rem;
 }
 
-.section-subtitle {
-  font-size: 1.3rem;
-  opacity: 0.8;
-  max-width: 600px;
-  margin: 0 auto;
+/* CONTAINER FULL SÓ DOS CARDS */
+.cards-full-container {
+  width: 100%;
+  padding: 0 32px;
 }
 
-.cta-section {
-  padding: 6rem 0;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+/* DESTAQUES */
+.destaques-area {
+  margin-bottom: 32px;
 }
 
-.cta-content {
-  text-align: center;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.cta-content h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 800;
-  margin-bottom: 1.5rem;
-}
-
-.cta-content p {
-  font-size: 1.3rem;
-  opacity: 0.9;
-  margin-bottom: 3rem;
-}
-
-.btn-whatsapp {
-  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-  color: white !important;
-  padding: 1.2rem 3rem;
-  border-radius: 50px;
-  font-weight: 600;
-  font-size: 1.2rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 15px 35px rgba(37,211,102,0.4);
-}
-
-.btn-whatsapp:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 25px 50px rgba(37,211,102,0.6);
-}
-
-/* Skeleton Loading */
-.skeleton-card {
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-}
-
-.skeleton-image,
-.skeleton-text,
-.skeleton-price {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
-  border-radius: 8px;
-}
-
-.skeleton-image {
-  height: 250px;
-}
-
-.skeleton-text {
-  height: 20px;
-  width: 80%;
-  margin-bottom: 0.5rem;
-}
-
-.skeleton-text.small {
-  width: 60%;
-  height: 18px;
-}
-
-.skeleton-price {
-  height: 30px;
-  width: 70%;
-}
-
-@keyframes loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Destaque Header */
 .destaque-header {
-  margin-bottom: 2rem;
+  margin-bottom: 18px;
 }
 
 .destaque-title {
-  font-size: 2rem;
+  font-size: 1.4rem;
   font-weight: 700;
   color: #fff;
 }
 
-/* Responsive */
+.destaque-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+/* CARDS NORMAIS */
+.carros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 20px;
+}
+
+.carros-grid > *,
+.destaque-grid > * {
+  width: 100%;
+}
+
+/* SKELETON */
+.skeleton-card {
+  height: 300px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* RESPONSIVO */
+@media (max-width: 1200px) {
+  .destaque-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cards-full-container {
+    padding: 0 24px;
+  }
+}
+
 @media (max-width: 768px) {
   .hero-buttons {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .hero-btn {
     width: 100%;
     max-width: 300px;
   }
-  
+
   .search-input-group {
     flex-direction: column;
     border-radius: 20px;
   }
-  
+
   .search-btn {
     border-radius: 0 0 20px 20px;
-    margin-top: 1px;
   }
-}
 
+  .destaque-grid {
+    grid-template-columns: 1fr;
+  }
 
 .carros-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
 }
 
-.destaque-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.carros-grid > * {
-  width: 100%;
-}
-
-@media (max-width: 1200px) {
-  .carros-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .cards-full-container {
+    padding: 0 16px;
   }
 }
-
-
-
-
-
 </style>
