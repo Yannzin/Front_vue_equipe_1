@@ -42,16 +42,24 @@ api.interceptors.response.use(
       // Servidor respondeu com status de erro
       const status = error.response.status
       
-      if (status === 401) {
-        // Token invalido ou expirado - limpar autenticacao
-        localStorage.removeItem(STORAGE_KEYS.TOKEN)
-        localStorage.removeItem(STORAGE_KEYS.USER)
-        
-        // Redirecionar para login (se router estiver disponivel)
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login'
-        }
-      } else if (status === 403) {
+     if (status === 401) {
+  const path = window.location.pathname
+
+  // 🔥 Rotas públicas (NÃO redireciona)
+  const rotasPublicas = ['/vitrine', '/carro']
+
+  const isPublic = rotasPublicas.some(r => path.startsWith(r))
+
+  if (!isPublic) {
+    // 🔒 Só limpa token e redireciona se NÃO for público
+    localStorage.removeItem(STORAGE_KEYS.TOKEN)
+    localStorage.removeItem(STORAGE_KEYS.USER)
+
+    if (path !== '/login') {
+      window.location.href = '/login'
+    }
+  }
+} else if (status === 403) {
         // Sem permissao
         error.message = MENSAGENS_ERRO.ERRO_PERMISSAO
       } else if (status === 404) {

@@ -1,294 +1,464 @@
 <template>
-  <div class="page-container">
-    <div class="container-fluid">
-      <div class="page-header mb-5">
-        <h1 class="page-title">
-          <i class="bi bi-car-front-fill me-3"></i>
-          Carros
-        </h1>
-      </div>
+  <div class="vitrine-container">
 
-      <div class="card mb-4 filter-card">
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-md-4">
-              <input
-                v-model="filtros.busca"
-                type="text"
-                class="form-control custom-input"
-                placeholder="Buscar carros..."
-                @input="aplicarFiltros"
+    <!-- HERO -->
+    <section class="hero-section">
+      <div class="hero-overlay">
+        <div class="hero-content">
+          <h1 class="hero-title">Drive Imports</h1>
+          <p class="hero-subtitle">
+            Os melhores veículos importados do mercado.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#carros" class="btn btn-primary btn-lg hero-btn">
+              Ver Veículos
+            </a>
+
+            <a 
+              href="https://wa.me/5511999999999"
+              class="btn btn-outline-light btn-lg hero-btn"
+              target="_blank"
+            >
+              WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSCA -->
+    <section class="search-section">
+      <div class="container">
+        <div class="search-input-group">
+          <input 
+            type="text"
+            class="form-control search-input"
+            placeholder="Buscar por marca, modelo ou ano..."
+            v-model="searchQuery"
+          >
+          <button 
+            class="btn btn-primary search-btn"
+            @click="scrollCarros"
+          >
+            🔍
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARROS -->
+    <section id="carros" class="carros-section">
+      <div class="container">
+
+        <!-- HEADER -->
+        <div class="section-header">
+          <h2 class="section-title">Nossos Veículos</h2>
+        </div>
+
+        <!-- LOADING -->
+        <div v-if="loading" class="row g-4">
+          <div 
+            v-for="n in 6" 
+            :key="n" 
+            class="col-lg-4 col-md-6 col-12"
+          >
+            <div class="skeleton-card"></div>
+          </div>
+        </div>
+
+        <!-- CONTEÚDO -->
+        <div v-else>
+
+          <!-- DESTAQUES -->
+          <div v-if="carrosDestaque.length" class="mb-5">
+
+            <div class="destaque-header mb-4">
+              <h3 class="destaque-title">
+                ⭐ Veículos em Destaque
+              </h3>
+            </div>
+
+            <div class="row g-4">
+              <div 
+                v-for="carro in carrosDestaque"
+                :key="carro.id"
+                class="col-lg-4 col-md-6 col-12"
+              >
+                <CarroCardDestaque
+                  :carro="carro"
+                  @verDetalhe="irParaDetalhe"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- LISTA NORMAL (SEM DUPLICAR DESTAQUE) -->
+          <div class="carros-grid">
+            <div 
+              v-for="carro in carrosFiltradosSemDestaque"
+              :key="carro.id"
+              class="col-xl-3 col-lg-4 col-md-6 col-12"
+            >
+              <CarroCard
+                :carro="carro"
+                @verDetalhe="irParaDetalhe"
               />
             </div>
-
-            <div class="col-md-3">
-              <select
-                v-model="filtros.categoria"
-                class="form-select custom-input"
-                @change="aplicarFiltros"
-              >
-                <option value="">Todas as categorias</option>
-                <option v-for="cat in CATEGORIAS" :key="cat" :value="cat">
-                  {{ cat }}
-                </option>
-              </select>
-            </div>
-
-            <div class="col-md-2">
-              <select
-                v-model="filtros.ordenar"
-                class="form-select custom-input"
-                @change="aplicarFiltros"
-              >
-                <option value="ano">Ano</option>
-                <option value="marca">Marca</option>
-                <option value="preco">Preço</option>
-              </select>
-            </div>
-
-            <div class="col-md-2">
-              <select
-                v-model="filtros.ordem"
-                class="form-select custom-input"
-                @change="aplicarFiltros"
-              >
-                <option value="desc">Decrescente</option>
-                <option value="asc">Crescente</option>
-              </select>
-            </div>
-
-            <div class="col-md-1">
-              <button class="btn btn-outline-secondary custom-reset-btn w-100" @click="limparFiltros">
-                <i class="bi bi-x-circle"></i>
-              </button>
-            </div>
           </div>
+
+          <!-- SEM RESULTADO -->
+          <div 
+            v-if="carrosFiltradosSemDestaque.length === 0 && !carrosDestaque.length"
+            class="text-center mt-5"
+          >
+            <p>Nenhum veículo encontrado</p>
+          </div>
+
         </div>
       </div>
+    </section>
 
-      <div v-if="carregando" class="text-center py-5">
-        <div class="spinner-border text-primary"></div>
-        <p class="text-white-50 mt-3">Carregando carros...</p>
-      </div>
-
-      <div v-else-if="carrosFiltrados.length === 0" class="text-center py-5">
-        <i class="bi bi-inbox display-1 text-muted"></i>
-        <p class="text-white-50 mt-3">Nenhum carro encontrado</p>
-      </div>
-
-      <div v-else class="row g-4">
-        <div
-          v-for="carro in carrosFiltrados"
-          :key="carro.id"
-          class="col-md-4 col-lg-3"
-        >
-          <div class="card h-100 produto-card item-card">
-            <img
-              :src="carro.imagem_url || 'https://via.placeholder.com/300x200'"
-              class="card-img-top"
-              :alt="`${carro.marca} ${carro.modelo}`"
-              style="height: 200px; object-fit: cover;"
-            >
-
-            <div class="card-body">
-              <h5 class="card-title item-title">
-                {{ `${carro.marca || ''} ${carro.modelo || ''}`.trim() }}
-              </h5>
-
-              <p class="card-text item-text small">
-                {{ truncateText(carro.descricao, 80) }}
-              </p>
-
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <strong class="text-primary">{{ formatCurrency(carro.preco) }}</strong>
-                <span :class="['badge', `bg-${getEstoqueStatus(carro.estoque).cor}`]">
-                  Estoque: {{ carro.estoque }}
-                </span>
-              </div>
-
-              <div class="d-flex gap-2">
-                <a
-                  v-if="carro.link_compra"
-                  :href="carro.link_compra"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-sm btn-primary flex-grow-1"
-                >
-                  <i class="bi bi-box-arrow-up-right me-1"></i>
-                  Ver link de compra
-                </a>
-
-                <button
-                  v-else
-                  class="btn btn-sm btn-outline-secondary flex-grow-1"
-                  disabled
-                >
-                  Link indisponível
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
   </div>
 </template>
 
+
+
+
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import CarroService from '@/services/CarroService'
-import { CATEGORIAS } from '@/utils/constants'
-import { formatCurrency, truncateText } from '@/utils/formatters'
-import { debounce } from '@/utils/helpers'
+import axios from 'axios'
+import { useRouter } from 'vue-router'
 
-const carros = ref([])
-const carregando = ref(false)
+import CarroCard from '@/views/CarroCard.vue'
+import CarroCardDestaque from '@/views/CarroCardDestaque.vue'
 
-const filtros = ref({
-  busca: '',
-  categoria: '',
-  ordenar: 'ano',
-  ordem: 'desc'
+const carrosFiltradosSemDestaque = computed(() => {
+  const destaqueIds = carrosDestaque.value.map(c => c.id)
+
+  return carrosFiltrados.value.filter(
+    carro => !destaqueIds.includes(carro.id)
+  )
 })
 
-const getEstoqueStatus = (estoque) => {
-  if (estoque === 0) return { cor: 'danger' }
-  if (estoque < 5) return { cor: 'danger' }
-  if (estoque < 10) return { cor: 'warning' }
-  return { cor: 'success' }
-}
+const router = useRouter()
 
-const carregarCarros = async () => {
-  try {
-    carregando.value = true
-    carros.value = await CarroService.listarPublicos()
-  } catch (error) {
-    console.error('Erro ao carregar vitrine:', error)
-    carros.value = []
-  } finally {
-    carregando.value = false
-  }
-}
+const carros = ref([])
+const searchQuery = ref('')
+const loading = ref(true)
 
+// 🔥 DESTAQUES (top 3)
+const carrosDestaque = computed(() => {
+  return carros.value.slice(0, 3)
+})
+
+// 🔥 LISTA NORMAL (SEM duplicar destaque)
 const carrosFiltrados = computed(() => {
-  let lista = [...carros.value]
+  let lista = carros.value.slice(3)
 
-  if (filtros.value.busca) {
-    const busca = filtros.value.busca.toLowerCase()
-    lista = lista.filter(carro =>
-      `${carro.marca || ''} ${carro.modelo || ''} ${carro.descricao || ''}`
+  if (searchQuery.value) {
+    lista = lista.filter(c =>
+      `${c.marca} ${c.modelo} ${c.ano}`
         .toLowerCase()
-        .includes(busca)
+        .includes(searchQuery.value.toLowerCase())
     )
   }
-
-  if (filtros.value.categoria) {
-    lista = lista.filter(carro => carro.categoria === filtros.value.categoria)
-  }
-
-  lista.sort((a, b) => {
-    const campo = filtros.value.ordenar
-    const ordem = filtros.value.ordem === 'asc' ? 1 : -1
-
-    let valorA = a[campo]
-    let valorB = b[campo]
-
-    if (campo === 'marca') {
-      valorA = (valorA || '').toString().toLowerCase()
-      valorB = (valorB || '').toString().toLowerCase()
-    } else {
-      valorA = Number(valorA) || 0
-      valorB = Number(valorB) || 0
-    }
-
-    if (valorA < valorB) return -1 * ordem
-    if (valorA > valorB) return 1 * ordem
-    return 0
-  })
 
   return lista
 })
 
-const aplicarFiltros = debounce(() => {}, 300)
-
-const limparFiltros = () => {
-  filtros.value = {
-    busca: '',
-    categoria: '',
-    ordenar: 'ano',
-    ordem: 'desc'
+// 🔥 API
+const carregarCarros = async () => {
+  try {
+    const res = await axios.get('http://localhost:5000/api/public/carros')
+    carros.value = res.data || []
+  } catch (e) {
+    console.error(e)
+  } finally {
+    loading.value = false
   }
 }
 
-onMounted(() => {
-  carregarCarros()
-})
+// 🔥 NAV
+const irParaDetalhe = (carro) => {
+  router.push(`/carro/${carro.id}`)
+}
+
+// 🔥 SCROLL
+const scrollCarros = () => {
+  document.querySelector('#carros')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+onMounted(carregarCarros)
 </script>
 
 <style scoped>
-.page-container {
-  padding-top: 50px;
-  padding-bottom: 50px;
+.vitrine-container {
   min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+  color: white;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-.filter-card,
-.produto-card {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-md);
-  border-radius: var(--border-radius-xl);
-}
-
-.custom-input {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  padding: 0.75rem 1rem;
-  border-radius: var(--border-radius-lg);
-}
-
-.custom-input,
-.custom-input option {
-  color: var(--text-primary);
-  background-color: var(--bg-secondary);
-}
-
-.item-title {
-  color: var(--text-primary);
-}
-
-.item-text {
-  color: var(--text-muted) !important;
-}
-
-.page-header {
+.hero-section {
+  height: 100vh;
+  background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+              url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.hero-overlay {
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+  padding: 3rem;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 800px;
+  margin: 0 2rem;
+}
+
+.hero-title {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-subtitle {
+  font-size: 1.5rem;
+  opacity: 0.9;
+  margin-bottom: 3rem;
+  line-height: 1.6;
+}
+
+.hero-buttons {
+  gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero-btn {
+  padding: 1rem 2.5rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+}
+
+.hero-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.search-section {
+  padding: 4rem 0;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(20px);
+}
+
+.search-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.search-input-group {
+  display: flex;
+  background: rgba(255,255,255,0.95);
+  border-radius: 50px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  padding: 1.5rem 2rem;
+  font-size: 1.1rem;
+  background: transparent;
+}
+
+.search-input::placeholder {
+  color: #666;
+}
+
+.search-btn {
+  padding: 1.5rem 2.5rem;
+  border-radius: 0 50px 50px 0;
+  font-weight: 600;
+  border: none;
+}
+
+.carros-section {
+  padding: 6rem 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.section-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+}
+
+.section-subtitle {
+  font-size: 1.3rem;
+  opacity: 0.8;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.cta-section {
+  padding: 6rem 0;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+.cta-content {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.cta-content h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+}
+
+.cta-content p {
+  font-size: 1.3rem;
+  opacity: 0.9;
   margin-bottom: 3rem;
 }
 
-.page-title {
-  color: var(--text-primary);
-  font-size: 2.5rem;
+.btn-whatsapp {
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+  color: white !important;
+  padding: 1.2rem 3rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 15px 35px rgba(37,211,102,0.4);
+}
+
+.btn-whatsapp:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 25px 50px rgba(37,211,102,0.6);
+}
+
+/* Skeleton Loading */
+.skeleton-card {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.skeleton-image,
+.skeleton-text,
+.skeleton-price {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 8px;
+}
+
+.skeleton-image {
+  height: 250px;
+}
+
+.skeleton-text {
+  height: 20px;
+  width: 80%;
+  margin-bottom: 0.5rem;
+}
+
+.skeleton-text.small {
+  width: 60%;
+  height: 18px;
+}
+
+.skeleton-price {
+  height: 30px;
+  width: 70%;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Destaque Header */
+.destaque-header {
+  margin-bottom: 2rem;
+}
+
+.destaque-title {
+  font-size: 2rem;
   font-weight: 700;
-  letter-spacing: -0.05em;
+  color: #fff;
 }
 
-.produto-card {
-  transition: transform var(--transition-normal);
-  box-shadow: var(--shadow-md);
-  border-radius: var(--border-radius-xl);
+/* Responsive */
+@media (max-width: 768px) {
+  .hero-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .hero-btn {
+    width: 100%;
+    max-width: 300px;
+  }
+  
+  .search-input-group {
+    flex-direction: column;
+    border-radius: 20px;
+  }
+  
+  .search-btn {
+    border-radius: 0 0 20px 20px;
+    margin-top: 1px;
+  }
 }
 
-.produto-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+
+.carros-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
 }
 
-.custom-reset-btn {
-  border-radius: var(--border-radius-lg);
+.destaque-grid {
+  grid-template-columns: repeat(3, 1fr);
 }
+
+.carros-grid > * {
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .carros-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+
+
+
+
 </style>

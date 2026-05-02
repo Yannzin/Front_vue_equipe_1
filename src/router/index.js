@@ -4,21 +4,30 @@ import { useAuthStore } from '@/store/auth'
 const routes = [
   {
     path: '/',
+    redirect: '/vitrine'
+  },
+
+  {
+    path: '/vitrine',
+    name: 'VitrineCarros',
+    component: () => import('@/views/VitrineCarros.vue'),
+    meta: { requiresAuth: false }
+  },
+
+  {
+    path: '/home',
     name: 'Home',
     component: () => import('@/views/Home.vue'),
     meta: { requiresAuth: false, hideNavbar: true }
   },
-  {
-  path: '/vitrine',
-  name: 'VitrineCarros',
-  component: () => import('@/views/VitrineCarros.vue')
- },
+
   {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
     meta: { requiresAuth: false }
   },
+
   {
     path: '/dashboard',
     name: 'Dashboard',
@@ -26,7 +35,7 @@ const routes = [
     meta: { requiresAuth: true }
   },
 
-  // 🔽 --- ROTAS DE CARROS --- 🔽
+  // 🔽 ROTAS ADMIN CARROS 🔽
   {
     path: '/carros',
     name: 'Carros',
@@ -45,7 +54,14 @@ const routes = [
     component: () => import('@/views/CarroEdit.vue'),
     meta: { requiresAuth: true }
   },
-  // 🔼 --- FIM DAS ROTAS DE CARROS --- 🔼
+
+  // 🔥 ROTA DO DETALHE (ESSENCIAL PRA FUNCIONAR)
+  {
+    path: '/carro/:id',
+    name: 'CarroDetalhe',
+    component: () => import('@/views/CarroDetalhe.vue'), // ⚠️ CONFERE ESSE NOME
+    meta: { requiresAuth: false }
+  },
 
   {
     path: '/perfil',
@@ -56,47 +72,46 @@ const routes = [
 
   {
     path: '/:pathMatch(.*)*',
-    name: 'NotFound',
-    redirect: '/'
+    redirect: '/vitrine'
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+
+  // 🔥 SCROLL CORRIGIDO
   scrollBehavior(to, from, savedPosition) {
+    // mantém posição ao voltar
     if (savedPosition) {
       return savedPosition
-    } else {
+    }
+
+    // se for detalhe, sobe pro topo
+    if (to.name === 'CarroDetalhe') {
       return { top: 0 }
     }
+
+    // padrão
+    return { top: 0 }
   }
 })
 
-// Guard global (inalterado)
+
+// 🔐 GUARD LIMPO (sem delay desnecessário)
 router.beforeEach((to, from, next) => {
-  setTimeout(() => {
-    const authStore = useAuthStore()
-    const requiresAuth = to.meta.requiresAuth
+  const authStore = useAuthStore()
+  const requiresAuth = to.meta.requiresAuth
 
-    console.log('Router Guard:', {
-      destino: to.name,
-      requiresAuth,
-      isAutenticado: authStore.isAutenticado,
-      token: authStore.token
-    })
+  if (requiresAuth && !authStore.isAutenticado) {
+    return next({ name: 'Login', query: { redirect: to.fullPath } })
+  }
 
-    if (requiresAuth && !authStore.isAutenticado) {
-      console.log('Redirecionando para login - nao autenticado')
-      next({ name: 'Login', query: { redirect: to.fullPath } })
-    } else if (to.name === 'Login' && authStore.isAutenticado) {
-      console.log('Redirecionando para dashboard - ja autenticado')
-      next({ name: 'Dashboard' })
-    } else {
-      console.log('Permitindo navegacao')
-      next()
-    }
-  }, 0)
+  if (to.name === 'Login' && authStore.isAutenticado) {
+    return next({ name: 'Dashboard' })
+  }
+
+  next()
 })
 
 export default router

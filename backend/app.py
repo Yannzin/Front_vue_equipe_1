@@ -399,6 +399,20 @@ def listar_atividades_dashboard():
     return jsonify({"atividades": atividades}), 200
 
 
+
+@app.route('/api/public/carros/<int:id>', methods=['GET'])
+def obter_carro_publico(id):
+    carro = Carro.query.filter_by(id=id, ativo=True).first()
+
+    if not carro:
+        return jsonify({'erro': 'Carro não encontrado'}), 404
+
+    return jsonify(carro.to_dict()), 200
+
+
+
+
+
 @app.route('/api/dashboard/stats', methods=['GET'])
 @jwt_required(locations=["headers"])
 def buscar_estatisticas_dashboard():

@@ -125,6 +125,16 @@ async listarPublicos() {
     return response.data
   }
 
+  async buscarCarroPublico(id) {
+  try {
+    const response = await get(`/api/public/carros/${id}`)
+    return response.data
+  } catch (error) {
+    console.error('Erro ao buscar carro público:', error)
+    throw error
+  }
+}
+
   async criarCarro(dados) {
     const response = await post('/api/carros', dados)
     return response.data
