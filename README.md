@@ -85,10 +85,16 @@ npm install vite
 Depois acesse a url pelo navegador.
 
 ## Para descobrir a url da aplicação
+
+Veja no terminal da sua ide a porta fornecida, exemplo:
+localhost:3000
  
 
 ## Requisitos
 - Linux (Ubuntu/Debian recomendado), ou Windows (10/11 recomendado). 
 - Python 3.10
 - Git (opcional, para controle de versão)
-- Postgres Sql / PgAdmin
+- SqLite
+- Flask
+- Node
+- Vue
